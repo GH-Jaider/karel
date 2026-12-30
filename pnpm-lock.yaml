@@ -45,8 +45,8 @@ importers:
         specifier: ^6.0.2
         version: 6.0.2
       teletipo:
-        specifier: github:GH-Jaider/teletipo#v0.1.0
-        version: https://codeload.github.com/GH-Jaider/teletipo/tar.gz/6eec253774889e9f0a38168b95cd1ab8dfb19eee
+        specifier: github:GH-Jaider/teletipo#v0.2.0
+        version: https://codeload.github.com/GH-Jaider/teletipo/tar.gz/150f891adf7f4dae48063a9b7ea7f54ee3436d30
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -2492,9 +2492,9 @@ packages:
     resolution: {integrity: sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==}
     engines: {node: '>=6'}
 
-  teletipo@https://codeload.github.com/GH-Jaider/teletipo/tar.gz/6eec253774889e9f0a38168b95cd1ab8dfb19eee:
-    resolution: {tarball: https://codeload.github.com/GH-Jaider/teletipo/tar.gz/6eec253774889e9f0a38168b95cd1ab8dfb19eee}
-    version: 0.1.0
+  teletipo@https://codeload.github.com/GH-Jaider/teletipo/tar.gz/150f891adf7f4dae48063a9b7ea7f54ee3436d30:
+    resolution: {tarball: https://codeload.github.com/GH-Jaider/teletipo/tar.gz/150f891adf7f4dae48063a9b7ea7f54ee3436d30}
+    version: 0.2.0
     engines: {node: '>=20'}
 
   terminal-link@4.0.0:
@@ -5281,7 +5281,7 @@ snapshots:
       readable-stream: 3.6.2
     optional: true
 
-  teletipo@https://codeload.github.com/GH-Jaider/teletipo/tar.gz/6eec253774889e9f0a38168b95cd1ab8dfb19eee: {}
+  teletipo@https://codeload.github.com/GH-Jaider/teletipo/tar.gz/150f891adf7f4dae48063a9b7ea7f54ee3436d30: {}
 
   terminal-link@4.0.0:
     dependencies:

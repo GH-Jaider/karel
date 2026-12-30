@@ -51,6 +51,7 @@
  * owners of one state, and that is the bug this file is arranged to prevent.
  */
 
+import { dress } from "teletipo";
 import { MAX_WORLD_SIZE, validateKarelMap, type KarelMap, type Wall } from "@karel/core";
 import { createEditor } from "./editor/editor.js";
 import { createRenderer } from "./render/world.js";
@@ -937,7 +938,7 @@ class Application {
     for (const entry of LOCALES) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "lang-option";
+      button.className = "lang-option option";
       button.dataset["locale"] = entry.id;
       button.textContent = entry.label;
       button.title = entry.name;
@@ -1930,6 +1931,7 @@ class Application {
     const action = this.session.primaryAction();
     this.dom.runGlyph.textContent = ACTION_GLYPH[action];
     this.dom.runLabel.textContent = t(ACTION_LABEL[action]);
+    this.dom.run.parentElement!.dataset["live"] = String(view.state === "running");
     this.dom.run.disabled = editing;
     this.dom.step.disabled = editing || view.state === "running";
     this.dom.reset.disabled = editing;
@@ -2269,7 +2271,7 @@ class Application {
       ...CHAPTERS.map((entry, index) => {
         const chip = document.createElement("button");
         chip.type = "button";
-        chip.className = "chapter-chip";
+        chip.className = "chapter-chip option";
         chip.textContent = String(index + 1);
         chip.title = entry.title;
         chip.setAttribute("aria-label", `${index + 1}. ${entry.title}`);
@@ -2639,7 +2641,7 @@ class Application {
     for (const band of DIFFICULTIES) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "tool";
+      button.className = "tool option";
       button.dataset["difficulty"] = band;
       labels.push({ key: DIFFICULTY_LABEL[band], node: button });
       button.addEventListener("click", () => {
@@ -3097,6 +3099,9 @@ const ACTION_LABEL: Record<"run" | "stop", MessageKey> = {
 };
 
 restoreTheme();
+// The line, the bead and the brackets: teletipo draws them from the state the
+// page already keeps in its attributes, including anything built later.
+dress();
 restoreSkin();
 
 // Before the app is built, so the page is never briefly in two languages at

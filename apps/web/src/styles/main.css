@@ -6,11 +6,10 @@
 
      · One monospace face for everything, the program text included. A terminal
        has no second font, and the even rhythm is most of what makes the look.
-     · Every box is drawn with a one-pixel rule and its title cut into the top
-       border, the way a box-drawing character set renders `┌─ TITLE ─────┐`.
-     · Square corners, flat fills, no shadows and no gradients. A cell either
-       has a colour or it does not.
-     · Selection is inverse video — the terminal idiom — never a soft glow.
+     · Every section is opened by a one-pixel rule with its title at the start
+       of it, not boxed in.
+     · Straight rules and flat fills. Only what is chosen or alive curves: a
+       bead sits on it, or brackets hold it — never a soft glow.
       · Saturated accents against near-black, used sparingly enough that each
         one still means something.
 
@@ -74,7 +73,6 @@
 
 .toggle[aria-pressed="true"]::before {
   content: "[X]";
-  color: var(--green);
 }
 
 /* Idle is a resting state here, not a working one: grey until something
@@ -82,11 +80,11 @@
    carry the colours this page already used, so only the base and the
    running state are restated. */
 .statusbar-end {
-  background: var(--line-bright);
+  --state: var(--line-bright);
 }
 
 .statusbar-end[data-state="running"] {
-  background: var(--green);
+  --state: var(--green);
 }
 
 /* ---------------------------------------------------------- page load -- */
@@ -169,23 +167,23 @@
      viewport border show up as patches against it — themes.css derives
      it from --bg for exactly that reason.
      ------------------------------------------------------------------- */
-  --grid: #24243a;
-  --canvas-label: #8686a4;
-  --karel: #ff5fa2;
-  --beeper: #4fe3d2;
-  --beeper-label: #08080e;
-  --wall: #b9b9d6;
-  --cursor: #ffc861;
+  --grid: #2a2625;
+  --canvas-label: #8f857d;
+  --karel: var(--pink);
+  --beeper: var(--cyan);
+  --beeper-label: var(--bg);
+  --wall: #cfc7bf;
+  --cursor: var(--amber);
 
   /* Editor washes. Flat translucent fills rather than derived colours, so a
      theme can tune how loud its own current line is. */
   --editor-active: rgba(255, 255, 255, 0.035);
-  --editor-exec: rgba(255, 95, 162, 0.16);
-  --editor-sel: rgba(169, 139, 255, 0.28);
+  --editor-exec: rgba(238, 109, 159, 0.16);
+  --editor-sel: rgba(185, 156, 220, 0.26);
 
   /* The wash the drag-and-drop overlay lays over the page. Per theme, because
      dimming a light palette means going lighter, not darker. */
-  --scrim: rgba(12, 12, 18, 0.86);
+  --scrim: rgba(11, 10, 10, 0.86);
 
   /* The program column: wide enough for a Karel procedure at 12.5px without
      wrapping, narrow enough that the world keeps the bigger half. */
@@ -267,8 +265,8 @@ body {
    same size, same tracking, same ground breaking the rule, and no more
    clickable than a title is -- and the one with two reads as a choice between
    two files rather than as a control bar bolted on top. Where there is a
-   choice, the chosen one is inverse video, the way every selected thing on
-   this page is marked, and the other is faint until it is pointed at.
+   choice, the chosen one is in the full text colour and the other is faint
+   until it is pointed at.
 
    `data-choice` is written by the chrome; this file is the only thing that
    reads it. It says whether the second tab is cut at all, which is the only
@@ -277,36 +275,25 @@ body {
 .box-tabs {
   position: absolute;
   top: 0;
-  /* Six, not the nine a title chip takes: a tab carries a border and a pad of
-     its own, and what has to line up down the column is the first glyph, not
-     the chip around it. Measured -- the P of PROGRAM sits exactly where the L
-     of LESSON and the W of WORLD do. */
-  left: 6px;
+  left: 0;
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 14px;
   transform: translateY(-50%);
-  /* The strip carries the ground, so the gap between the two tabs breaks the
-     border too rather than showing a hairline running under them. */
-  padding: 0 2px;
+  /* The strip carries the ground, so the rule begins where the names end. */
+  padding: 0 10px 0 0;
   background: var(--bg);
 }
 
 .box-tab {
-  padding: 0 6px;
-  border: 1px solid transparent;
+  padding: 0;
+  border: 0;
   background: none;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--text-faint);
   white-space: nowrap;
-  transition:
-    color 0.1s,
-    background 0.1s,
-    border-color 0.1s;
+  transition: color 0.1s;
 }
 
 /* Nothing to choose between: the lone tab is the title chip it replaced, down
@@ -316,18 +303,15 @@ body {
 }
 
 .box-tab[aria-selected="true"] {
-  color: var(--pink);
+  color: var(--text-dim);
 }
 
 .box-tabs[data-choice="true"] .box-tab:hover {
-  color: var(--text);
-  border-color: var(--line);
+  color: var(--text-dim);
 }
 
 .box-tabs[data-choice="true"] .box-tab[aria-selected="true"] {
-  background: var(--pink);
-  border-color: var(--pink);
-  color: var(--bg);
+  color: var(--text);
 }
 
 /* The other end of the same border: the note saying which file this is, and
@@ -335,7 +319,7 @@ body {
 .box-actions {
   position: absolute;
   top: 0;
-  right: 9px;
+  right: 0;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -343,7 +327,7 @@ body {
   max-width: 52%;
   min-width: 0;
   transform: translateY(-50%);
-  padding: 0 6px;
+  padding: 0 0 0 10px;
   background: var(--bg);
 }
 
@@ -357,21 +341,17 @@ body {
 }
 
 .box-action {
-  padding: 0 5px;
-  border: 1px solid var(--line);
+  padding: 0;
+  border: 0;
   background: none;
-  color: var(--text-faint);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  font-size: 11px;
   white-space: nowrap;
-  transition:
-    color 0.1s,
-    border-color 0.1s;
+  transition: color 0.1s;
 }
 
 .box-action:hover {
-  color: var(--text);
-  border-color: var(--line-bright);
+  color: var(--pink);
 }
 
 /* ---------------------------------------------------------------- shell -- */
@@ -401,8 +381,6 @@ body {
   color: var(--cyan);
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 /* The skin picker, sitting beside the theme swatches and built the same way,
@@ -419,9 +397,7 @@ body {
 }
 
 .skins-label {
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -433,17 +409,12 @@ body {
 
 .skin-swatch {
   display: block;
-  width: 24px;
-  height: 18px;
   padding: 0;
-  /* Transparent rather than absent, so selecting one does not shift the row by
-     the width of a border it did not have a moment ago. */
-  border: 1px solid transparent;
+  border: 0;
   background: none;
   line-height: 0;
-  transition:
-    border-color 0.1s,
-    transform 0.1s;
+  opacity: 0.4;
+  transition: opacity 0.1s;
 }
 
 .skin-swatch canvas {
@@ -451,12 +422,11 @@ body {
 }
 
 .skin-swatch:hover {
-  border-color: var(--line);
+  opacity: 0.7;
 }
 
 .skin-swatch[aria-pressed="true"] {
-  border-color: var(--text);
-  transform: scale(1.1);
+  opacity: 1;
 }
 
 /* The language picker, given the same treatment as the theme swatches it sits
@@ -470,9 +440,7 @@ body {
 }
 
 .langs-label {
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -482,40 +450,10 @@ body {
   }
 }
 
+/* The brackets around the chosen one are teletipo's .option. */
 .lang-option {
-  padding: 2px 6px;
-  border: 1px solid var(--line);
-  border-right-width: 0;
-  background: none;
-  color: var(--text-faint);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  transition:
-    color 0.1s,
-    background 0.1s,
-    border-color 0.1s;
-}
-
-/* One box around the set rather than one per button, so it reads as a single
-   switch. Only the last button carries the right-hand edge. */
-.lang-option + .lang-option {
-  margin-left: -1px;
-}
-.lang-option:last-child {
-  border-right-width: 1px;
-}
-
-.lang-option:hover {
-  color: var(--text);
-  border-color: var(--line-bright);
-}
-
-.lang-option[aria-pressed="true"] {
-  background: var(--cyan);
-  border-color: var(--cyan);
-  color: var(--bg);
-  font-weight: 700;
+  padding: 2px 9px;
+  font-size: 11px;
 }
 
 /* ---------------------------------------------------------------- bench -- */
@@ -689,8 +627,8 @@ body {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
-  border: 1px solid var(--line);
-  background: var(--bg-panel);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
 }
 
 .editor-host {
@@ -725,7 +663,7 @@ body {
 
 .cm-editor {
   height: 100%;
-  background: var(--bg-panel);
+  background: var(--bg);
   color: var(--text);
   font-size: 12.5px;
 }
@@ -1164,7 +1102,7 @@ button.problem:hover {
    Green for something that went right, exactly as the palette's chip does it,
    because the colour is the whole message. */
 .file-note {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-faint);
   white-space: nowrap;
   overflow: hidden;
@@ -1191,8 +1129,8 @@ button.problem:hover {
   display: grid;
   gap: 9px;
   padding: 13px 11px 11px;
-  border: 1px solid var(--line);
-  background: var(--bg-panel);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
   min-width: 0;
 }
 
@@ -1210,9 +1148,7 @@ button.problem:hover {
 }
 
 .palette-label {
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -1229,7 +1165,7 @@ button.problem:hover {
    that changes with the tool is cheaper than a legend nobody reads. */
 .palette-hint {
   margin-left: auto;
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--text-faint);
   white-space: nowrap;
   overflow: hidden;
@@ -1241,41 +1177,18 @@ button.problem:hover {
    the group reads as one switch with one position. */
 .tools {
   display: flex;
-  border: 1px solid var(--line);
+  gap: 4px;
 }
 
 .tool {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px;
-  border: none;
-  border-right: 1px solid var(--line);
-  background: none;
-  color: var(--text-faint);
-  font-size: 11.5px;
-  transition:
-    color 0.1s,
-    background 0.1s;
-}
-
-.tool:last-child {
-  border-right: none;
 }
 
 .tool .glyph {
   font-size: 9px;
   letter-spacing: -0.05em;
-}
-
-.tool:hover {
-  color: var(--text);
-}
-
-.tool[aria-pressed="true"] {
-  background: var(--pink);
-  color: var(--bg);
-  font-weight: 700;
 }
 
 /* A number field a terminal would accept: no native spinner, its own pair of
@@ -1331,30 +1244,34 @@ button.problem:hover {
 }
 
 .palette-button {
-  padding: 3px 10px;
-  border: 1px solid var(--line);
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-bright);
   background: none;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   transition:
     color 0.1s,
-    border-color 0.1s,
-    background 0.1s;
+    border-color 0.1s;
 }
 
 .palette-button:hover {
-  color: var(--text);
-  border-color: var(--line-bright);
+  color: var(--pink);
+  border-color: var(--pink);
+}
+
+.palette-button + .palette-button {
+  margin-left: 8px;
 }
 
 .palette-button.primary {
-  border-color: var(--cyan);
-  color: var(--cyan);
+  border-color: var(--pink);
+  color: var(--pink);
 }
 
 .palette-button.primary:hover {
-  background: var(--cyan);
-  color: var(--bg);
+  border-color: var(--text);
+  color: var(--text);
 }
 
 /* The fallback for a clipboard that said no. */
@@ -1545,32 +1462,34 @@ button.problem:hover {
 }
 
 .help-tab {
+  position: relative;
   flex: none;
-  padding: 3px 9px;
-  border: 1px solid transparent;
+  padding: 4px 12px 4px 18px;
+  border: 0;
   background: none;
   text-align: left;
-  color: var(--text-faint);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  transition:
-    color 0.1s,
-    background 0.1s,
-    border-color 0.1s;
+  color: var(--text-dim);
+  font-size: 12px;
+  transition: color 0.1s;
 }
 
 .help-tab:hover {
-  color: var(--text);
-  border-color: var(--line);
+  color: color-mix(in srgb, var(--text-dim), var(--text) 40%);
 }
 
-/* Inverse video, the way every other selected thing on this page is marked. */
+/* The bead, at rest: the index is a column, so it sits beside the word. */
 .help-tab[aria-selected="true"] {
-  background: var(--purple);
-  border-color: var(--purple);
-  color: var(--bg);
-  font-weight: 700;
+  color: var(--text);
+}
+.help-tab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 3px);
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text);
 }
 
 /* ------------------------------------------------------------- help doc -- */
@@ -1604,16 +1523,16 @@ button.problem:hover {
   outline-offset: -1px;
 }
 
-/* The exercise on screen, before anything general is said. A box with its
-   title cut into the border, like every other box, but raised and in the
-   attention colour: this is the one paragraph that changes. */
+/* The exercise on screen, before anything general is said. Opened by a rule
+   like every other section, with its title in the attention colour: this is the
+   one paragraph that changes. */
+
 .help-brief {
   position: relative;
   max-width: var(--help-measure);
   margin: 5px 0 4px;
-  padding: 13px 14px 12px;
-  border: 1px solid var(--line-bright);
-  background: var(--bg-raised);
+  padding: 16px 0 12px;
+  border-top: 1px solid var(--line-bright);
 }
 
 .help-brief .box-title {
@@ -1641,14 +1560,10 @@ button.problem:hover {
 
 .about-body h3 {
   margin: 26px 0 8px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--lime);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
 }
-
-/* The section mark ("▌ ") is teletipo's `.about-body h3::before`. */
 
 .about-body h4 {
   margin: 0 0 3px;
@@ -1706,7 +1621,7 @@ button.problem:hover {
 
 .help-figure figcaption {
   margin-bottom: 4px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.06em;
   color: var(--text-faint);
 }
@@ -1756,10 +1671,7 @@ button.problem:hover {
 .help-table thead th {
   padding-bottom: 4px;
   white-space: nowrap;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--text-faint);
   border-bottom-color: var(--line-bright);
 }
@@ -1846,7 +1758,7 @@ button.problem:hover {
 
 .help-key-join {
   color: var(--text-faint);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .help-keys dd {
@@ -1930,17 +1842,12 @@ button.problem:hover {
 }
 
 .strip-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
 .strip-count {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--text-faint);
 }
@@ -1978,7 +1885,7 @@ button.problem:hover {
 .strip-task {
   margin: 0;
   padding-left: 10px;
-  border-left: 2px solid var(--cyan);
+  border-left: 2px solid var(--line-bright);
   font-size: 12px;
   line-height: 1.5;
   color: var(--text);
@@ -2034,33 +1941,21 @@ button.problem:hover {
 
 .chapter-chip {
   min-width: 24px;
-  padding: 2px 4px;
-  border: 1px solid var(--line);
-  background: none;
-  color: var(--text-faint);
-  font-size: 10.5px;
+  padding: 2px 8px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
-  transition:
-    color 0.1s,
-    border-color 0.1s,
-    background 0.1s;
 }
 
 .chapter-chip:hover {
-  color: var(--text);
-  border-color: var(--line-bright);
+  color: var(--text-dim);
 }
 
 .chapter-chip[data-solved="true"] {
   color: var(--green);
-  border-color: color-mix(in srgb, var(--green) 45%, transparent);
 }
 
 .chapter-chip[aria-current="true"] {
-  background: var(--purple);
-  border-color: var(--purple);
-  color: var(--bg);
-  font-weight: 700;
+  color: var(--text);
 }
 
 /* ---------------------------------------------------------------- guide -- */
@@ -2083,8 +1978,8 @@ button.problem:hover {
   min-width: 0;
   min-height: 0;
   margin: 9px 0 10px 14px;
-  border: 1px solid var(--line);
-  background: var(--bg-panel);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
 }
 
 /* `display: grid` above would otherwise beat the UA rule for [hidden]. */
@@ -2121,7 +2016,7 @@ button.problem:hover {
 }
 
 .guide-head {
-  margin: 0 0 3px;
+  margin: 14px 0 3px;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2135,9 +2030,7 @@ button.problem:hover {
   flex-wrap: wrap;
   gap: 4px 10px;
   margin-bottom: 12px;
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 11.5px;
   color: var(--text-faint);
 }
 
@@ -2153,18 +2046,16 @@ button.problem:hover {
   max-width: var(--guide-measure);
   padding: 9px 11px;
   border: 1px solid var(--line);
-  border-left: 2px solid var(--cyan);
+  border-left: 2px solid var(--line-bright);
   background: var(--bg);
 }
 
 .guide-task-label {
   display: block;
   margin-bottom: 4px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--cyan);
+  color: var(--text-dim);
 }
 
 .guide-task p {
@@ -2210,35 +2101,35 @@ button.problem:hover {
 .guide-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 8px 18px;
   margin: 12px 0;
 }
 
 .guide-button {
-  padding: 4px 10px;
-  border: 1px solid var(--line);
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-bright);
   background: none;
   color: var(--text-dim);
-  font-size: 11.5px;
+  font-size: 12px;
   transition:
     color 0.1s,
-    border-color 0.1s,
-    background 0.1s;
+    border-color 0.1s;
 }
 
 .guide-button:hover:not(:disabled) {
-  color: var(--text);
-  border-color: var(--line-bright);
+  color: var(--pink);
+  border-color: var(--pink);
 }
 
 .guide-button.primary {
-  border-color: var(--cyan);
-  color: var(--cyan);
+  border-color: var(--pink);
+  color: var(--pink);
 }
 
 .guide-button.primary:hover:not(:disabled) {
-  background: var(--cyan);
-  color: var(--bg);
+  border-color: var(--text);
+  color: var(--text);
 }
 
 .guide-button:disabled {
@@ -2309,17 +2200,13 @@ button.problem:hover {
 .verdict-mark {
   display: inline-block;
   margin-bottom: 7px;
-  padding: 2px 8px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  background: var(--green);
-  color: var(--bg);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--green);
 }
 
 .verdict[data-tone="miss"] .verdict-mark {
-  background: var(--amber);
+  color: var(--amber);
 }
 
 .verdict p {
@@ -2358,7 +2245,7 @@ button.problem:hover {
   top: 0;
   width: 16px;
   text-align: center;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--bg);
   background: var(--text-faint);
@@ -2386,10 +2273,7 @@ button.problem:hover {
 }
 
 .field-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -2444,7 +2328,7 @@ textarea.text-input {
   border: 1px solid var(--line);
   background: var(--bg);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.45;
   color: var(--text-dim);
   overflow: auto;
@@ -2472,8 +2356,8 @@ textarea.text-input {
   min-width: 0;
   min-height: 0;
   margin: 9px 14px 10px;
-  border: 1px solid var(--line);
-  background: var(--bg-panel);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
 }
 
 .gallery[hidden] {
@@ -2529,20 +2413,16 @@ textarea.text-input {
   align-items: baseline;
   gap: 10px;
   margin-bottom: 9px;
-  padding-bottom: 5px;
-  border-bottom: 1px dotted var(--line);
 }
 
 .gallery-group-name {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--pink);
+  color: var(--text);
 }
 
 .gallery-group-count {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-faint);
 }
@@ -2550,16 +2430,17 @@ textarea.text-input {
 .level-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 7px;
+  gap: 12px 28px;
 }
 
 .level-card {
   display: grid;
   gap: 5px;
   align-content: start;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  background: var(--bg);
+  padding: 12px 0 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
   text-align: left;
   transition:
     border-color 0.1s,
@@ -2567,8 +2448,7 @@ textarea.text-input {
 }
 
 .level-card:hover {
-  border-color: var(--line-bright);
-  background: var(--bg-raised);
+  border-color: var(--text);
 }
 
 .level-card-head {
@@ -2597,10 +2477,6 @@ textarea.text-input {
   color: var(--green);
 }
 
-.level-card[data-solved="true"] {
-  border-left: 2px solid var(--green);
-}
-
 .level-card-brief {
   margin: 0;
   font-size: 11.5px;
@@ -2609,9 +2485,7 @@ textarea.text-input {
 }
 
 .level-card-meta {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -2681,7 +2555,7 @@ textarea.text-input {
 @property --focus-ring {
   syntax: "<color>";
   inherits: true;
-  initial-value: #e6e6f0;
+  initial-value: #ebe6e1;
 }
 
 :root {
@@ -2691,23 +2565,6 @@ textarea.text-input {
 :focus-visible {
   outline: 1px solid var(--focus-ring);
   outline-offset: -1px;
-}
-
-/* Controls whose own state fills them with a pale accent -- the selected
-   world, the selected speed, the tool in hand, a primary button under the
-   pointer. `--text` on any of those is one light colour on another; the ring
-   has to be drawn in the ground colour instead, which is exactly the pairing
-   the fill was chosen for and so is legible by construction. */
-.channel[aria-selected="true"]:focus-visible,
-.lang-option[aria-pressed="true"]:focus-visible,
-.rate-option[aria-pressed="true"]:focus-visible,
-.tool[aria-pressed="true"]:focus-visible,
-.list-row[aria-pressed="true"]:focus-visible,
-.ghost-button:hover:focus-visible,
-.transport-button.primary:hover:focus-visible,
-.palette-button.primary:hover:focus-visible,
-.list-action:hover:focus-visible {
-  outline-color: var(--bg);
 }
 
 /* The swatches are the exception that proves the colour rule: each one is
