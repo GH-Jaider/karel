@@ -2164,8 +2164,8 @@ class Application {
         String(SPEED_PRESETS[index]?.ms === this.session.speed())
       );
     }
-    for (const [index, button] of [...this.dom.themes.children].entries()) {
-      button.setAttribute("aria-pressed", String(THEMES[index]?.id === currentTheme()));
+    for (const button of this.dom.themes.querySelectorAll<HTMLButtonElement>(".theme-swatch")) {
+      button.setAttribute("aria-pressed", String(button.dataset.theme === currentTheme()));
     }
     for (const button of this.dom.langs.querySelectorAll<HTMLButtonElement>(".lang-option")) {
       button.setAttribute("aria-pressed", String(button.dataset["locale"] === currentLocale()));
